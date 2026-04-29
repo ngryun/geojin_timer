@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>바닐라 JS 타이머</title>
+    <style>
+        /* CSS: 디자인 */
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            margin: 0;
+            color: #333;
+        }
+
+        .timer-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            text-align: center;
+            width: 320px;
+        }
+
+        h1 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            color: #555;
+            letter-spacing: 2px;
+        }
+
+        .input-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .input-group div {
+            display: flex;
+            flex-direction: column;
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        input {
+            width: 70px;
+            padding: 10px;
+            border: 2px solid #eee;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 1.2rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: #667eea;
+        }
+
+        #display {
+            font-size: 4.5rem;
+            font-weight: 800;
+            margin: 1rem 0;
+            font-variant-numeric: tabular-nums; /* 숫자 너비 고정 */
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        button {
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+        #start-btn { background-color: #4cd137; color: white; }
+        #pause-btn { background-color: #fbc531; color: white; }
+        #reset-btn { background-color: #e84118; color: white; }
+
+        button:hover { transform: translateY(-2px); opacity: 0.9; }
+        button:active { transform: translateY(0); }
+        button:disabled { background-color: #dcdde1; cursor: not-allowed; transform: none; }
+
+        .finished { color: #e84118; animation: blink 0.5s infinite; }
+        @keyframes blink { 50% { opacity: 0.5; } }
+    </style>
+</head>
+<body>
+
+    <div class="timer-container">
+        <h1>TIMER</h1>
+        
+        <div class="input-group">
+            <div>
+                <input type="number" id="min-input" placeholder="0" min="0">
+                <span>MIN</span>
+            </div>
+            <div>
+                <input type="number" id="sec-input" placeholder="0" min="0" max="59">
+                <span>SEC</span>
+            </div>
+        </div>
+
+        <div id="display">00:00</div>
+
+        <div class="button-group">
+            <button id="start-btn">시작</button>
+            <button id="pause-btn">일시정지</button>
+            <button id="reset-btn">초기화</button>
+        </div>
+    </div>
+
+    <script>
+        /* JavaScript: 로직 */
+        let timerInterval = null;
+        let remainingTime = 0;
+
+        const display = document.getElementById('display');
+        const minInput = document.getElementById('min-input');
+        const secInput = document.getElementById('sec-input');
+        const startBtn = document.getElementById('start-btn');
+        const pauseBtn = document.getElementById('pause-btn');
+        const resetBtn = document.getElementById('reset-btn');
+
+        function format(num) {
+            return String(num).padStart(2, '0');
+        }
+
+        function updateDisplay() {
+            const m = Math.floor(remainingTime / 60);
+            const s = remainingTime % 60;
+            display.innerText = `${format(m)}:${format(s)}`;
+        }
+
+        function startTimer() {
+            // 시간이 0이고 입력값이 있는 경우 초기 세팅
+            if (remainingTime <= 0) {
+                const m = parseInt(minInput.value) || 0;
+                const s = parseInt(secInput.value) || 0;
+                remainingTime = (m * 60) + s;
+            }
+
+            if (remainingTime <= 0) return; // 설정된 시간이 없으면 무시
+
+            display.classList.remove('finished');
+            startBtn.disabled = true;
+            
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                remainingTime--;
+                updateDisplay();
+
+                if (remainingTime <= 0) {
+                    clearInterval(timerInterval);
+                    display.innerText = "DONE!";
+                    display.classList.add('finished');
+                    startBtn.disabled = false;
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            startBtn.disabled = false;
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            remainingTime = 0;
+            updateDisplay();
+            minInput.value = '';
+            secInput.value = '';
+            display.classList.remove('finished');
+            startBtn.disabled = false;
+        }
+
+        startBtn.addEventListener('click', startTimer);
+        pauseBtn.addEventListener('click', pauseTimer);
+        resetBtn.addEventListener('click', resetTimer);
+    </script>
+</body>
+</html>
